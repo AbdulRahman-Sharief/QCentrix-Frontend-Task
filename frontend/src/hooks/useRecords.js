@@ -68,6 +68,24 @@ const useRecords = (initialFilters = {}) => {
         updateFilters({ page });
     }, [updateFilters]);
 
+    const deleteRecord = useCallback(async (id) => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/records/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Failed to delete record.');
+            }
+
+            fetchRecords();
+            return { success: true };
+        } catch (err) {
+            return { success: false, error: err.message };
+        }
+    }, [fetchRecords]);
+
     return {
         records,
         isLoading,
@@ -76,7 +94,8 @@ const useRecords = (initialFilters = {}) => {
         pagination,
         updateFilters,
         setPage,
-        refreshRecords: fetchRecords
+        refreshRecords: fetchRecords,
+        deleteRecord
     };
 };
 

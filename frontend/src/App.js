@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import './App.css';
 import RecordList from './components/RecordList';
 import RecordForm from './components/RecordForm';
+import DeleteConfirmationModal from './components/DeleteConfirmationModal';
 import Filters from './components/Filters';
 import StatsDashboard from './components/StatsDashboard';
 import Notification from './components/Notification';
@@ -12,6 +13,9 @@ import { ReactComponent as PlusIcon } from './assets/icons/plus.svg';
 
 function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [recordToDelete, setRecordToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [notification, setNotification] = useState(null);
 
 
@@ -31,7 +35,8 @@ function App() {
     pagination,
     updateFilters,
     setPage,
-    refreshRecords
+    refreshRecords,
+    deleteRecord
   } = useRecords();
 
   const handleCreateSuccess = useCallback(() => {
@@ -39,6 +44,29 @@ function App() {
     refreshMetadata();
     setNotification({ message: 'Record created successfully!', type: 'success' });
   }, [refreshRecords, refreshMetadata]);
+
+  const handleDeleteRecord = useCallback((id) => {
+    const record = records.find(r => r.id === id);
+    setRecordToDelete(record);
+    setIsDeleteModalOpen(true);
+  }, [records]);
+
+  const confirmDelete = useCallback(async () => {
+    if (!recordToDelete) return;
+
+    setIsDeleting(true);
+    const result = await deleteRecord(recordToDelete.id);
+    setIsDeleting(false);
+    setIsDeleteModalOpen(false);
+    setRecordToDelete(null);
+
+    if (result.success) {
+      setNotification({ message: 'Record deleted successfully!', type: 'success' });
+      refreshMetadata();
+    } else {
+      setNotification({ message: result.error, type: 'error' });
+    }
+  }, [deleteRecord, recordToDelete, refreshMetadata]);
 
   const handleCloseModal = useCallback(() => setIsModalOpen(false), []);
   const handleOpenModal = useCallback(() => setIsModalOpen(true), []);
@@ -119,6 +147,7 @@ function App() {
             records={records}
             isLoading={isRecordsLoading}
             error={recordsError}
+            onDelete={handleDeleteRecord}
           />
 
           {paginationControls}
@@ -131,6 +160,14 @@ function App() {
         onSuccess={handleCreateSuccess}
         statuses={statuses}
         departments={departments}
+      />
+
+      <DeleteConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={confirmDelete}
+        record={recordToDelete}
+        isDeleting={isDeleting}
       />
 
       <Notification

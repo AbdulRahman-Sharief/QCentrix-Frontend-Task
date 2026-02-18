@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { ReactComponent as TrashIcon } from '../assets/icons/trash.svg';
 
 const getStatusColor = (status) => {
     const s = status?.toLowerCase();
@@ -29,7 +30,7 @@ const formatDate = (dateString) => {
     }
 };
 
-const RecordList = memo(({ records, isLoading, error }) => {
+const RecordList = memo(({ records, isLoading, error, onDelete }) => {
     if (isLoading) {
         return (
             <div className="flex justify-center items-center h-64">
@@ -73,6 +74,7 @@ const RecordList = memo(({ records, isLoading, error }) => {
                         <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Discharge Date</th>
                         <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Department</th>
                         <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -95,6 +97,15 @@ const RecordList = memo(({ records, isLoading, error }) => {
                                 <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusColor(record.status)}`}>
                                     {record.status}
                                 </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button
+                                    onClick={() => onDelete(record.id)}
+                                    className="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition-colors duration-200"
+                                    title="Delete Record"
+                                >
+                                    <TrashIcon className="h-5 w-5" />
+                                </button>
                             </td>
                         </tr>
                     ))}
